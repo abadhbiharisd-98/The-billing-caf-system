@@ -4,9 +4,9 @@ A PHP 8.2 + MySQL Cafe Billing & POS web application configured for **Render (Do
 
 ## Live Deployment
 
-- **Live App URL:** _Pending Render deployment_ (update with your `https://<your-service>.onrender.com` URL after Render deploy)
-- **Database Setup & Health Check:** `/db_setup.php` (JSON health check: `/db_setup.php?health=1`)
-- **Login Page:** `/login.php`
+- **Live App URL:** https://the-billing-caf-system.onrender.com
+- **Database Setup & Health Check:** https://the-billing-caf-system.onrender.com/db_setup.php (JSON health check: `/db_setup.php?health=1`)
+- **Login Page:** https://the-billing-caf-system.onrender.com/login.php
 
 ## Default Login Credentials
 

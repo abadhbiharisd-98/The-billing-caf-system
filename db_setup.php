@@ -203,6 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
         $statements = parseSqlStatements((string) $rawSql);
 
         $conn->query('SET FOREIGN_KEY_CHECKS = 0');
+        @$conn->query('SET SESSION sql_require_primary_key = 0');
 
         if ($dropExisting) {
             foreach (array_reverse($expectedTables) as $tbl) {
