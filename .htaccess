@@ -1,0 +1,45 @@
+Options -Indexes
+DirectoryIndex index.php login.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to backup, SQL dump, Docker, and git files
+    RewriteRule ^(\.git|database/|Dockerfile|render\.yaml|start\.sh|readme\.txt|README\.md) - [F,L,NC]
+    RewriteRule \.(original|sql|sh|ya?ml|bak|log)$ - [F,L,NC]
+
+    # Smart port-stripping trailing slash rule behind Render reverse proxy (:10000)
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteCond %{HTTP_HOST} ^(.+):10000$
+    RewriteCond %{HTTP:X-Forwarded-Proto} =https [NC]
+    RewriteRule ^(.+)$ https://%1/$1/ [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteCond %{HTTP_HOST} ^(.+):10000$
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^(.+)$ http://%1/$1/ [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteCond %{HTTP_HOST} !:10000$
+    RewriteCond %{HTTP:X-Forwarded-Proto} =https [NC]
+    RewriteRule ^(.+)$ https://%{HTTP_HOST}/$1/ [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteCond %{HTTP_HOST} !:10000$
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^(.+)$ http://%{HTTP_HOST}/$1/ [R=301,L]
+</IfModule>
+
+<FilesMatch "\.(original|sql|sh|ya?ml|ini)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
