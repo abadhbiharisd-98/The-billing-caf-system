@@ -9,26 +9,24 @@
 }
 </style>
 
-<nav class="navbar navbar-light fixed-top bg-primary" style="padding:0">
-  <div class="container-fluid mt-2 mb-2">
-  	<div class="col-lg-12">
-  		<div class="col-md-1 float-left" style="display: flex;">
-  		
-  		</div>
-      <div class="col-md-4 float-left text-white">
-        <large><b><?php echo htmlspecialchars($_SESSION['system']['name'] ?? 'Simple Cafe Billing System', ENT_QUOTES, 'UTF-8'); ?></b></large>
-      </div>
-	  	<div class="float-right">
-        <div class=" dropdown mr-4">
-            <a href="#" class="text-white dropdown-toggle"  id="account_settings" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><?php echo htmlspecialchars($_SESSION['login_name'] ?? 'User', ENT_QUOTES, 'UTF-8'); ?> </a>
-              <div class="dropdown-menu" aria-labelledby="account_settings" style="left: -2.5em;">
-                <a class="dropdown-item" href="javascript:void(0)" id="manage_my_account"><i class="fa fa-cog"></i> Manage Account</a>
-                <a class="dropdown-item" href="ajax.php?action=logout"><i class="fa fa-power-off"></i> Logout</a>
-              </div>
-        </div>
+<nav class="navbar navbar-dark fixed-top cafe-topbar px-3">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+      <a href="index.php?page=home" class="brand-title text-decoration-none">
+        <span class="brand-icon"><i class="fas fa-mug-hot"></i></span>
+        <span><?php echo htmlspecialchars($_SESSION['system']['name'] ?? 'Simple Cafe Billing System', ENT_QUOTES, 'UTF-8'); ?></span>
+      </a>
+      <div class="dropdown">
+          <a href="#" class="dropdown-toggle cafe-user-pill text-decoration-none" id="account_settings" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-user-circle mr-1"></i>
+            <?php echo htmlspecialchars($_SESSION['login_name'] ?? 'User', ENT_QUOTES, 'UTF-8'); ?>
+          </a>
+          <div class="dropdown-menu dropdown-menu-right shadow-sm" aria-labelledby="account_settings">
+            <a class="dropdown-item" href="javascript:void(0)" id="manage_my_account"><i class="fa fa-cog mr-2 text-muted"></i> Manage Account</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-danger" href="ajax.php?action=logout"><i class="fa fa-power-off mr-2"></i> Logout</a>
+          </div>
       </div>
   </div>
-  
 </nav>
 
 <script>

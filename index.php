@@ -24,7 +24,8 @@ include('./header.php');
 </head>
 <style>
 	body{
-        background: #80808045;
+        background: linear-gradient(135deg, #f8f4ef 0%, #efe6da 100%);
+        min-height: 100vh;
   }
   .modal-dialog.large {
     width: 80% !important;
