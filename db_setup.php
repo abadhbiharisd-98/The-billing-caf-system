@@ -137,6 +137,11 @@ function collectHealthStatus(Database $database, $conn, array $expectedTables): 
         'tables' => [],
         'all_tables_present' => false,
         'admin_user' => null,
+        'cf_env_detected' => [
+            'CF_API_TOKEN' => (app_env('CF_API_TOKEN') ?? app_env('CLOUDFLARE_API_TOKEN') ?? app_env('D1_API_TOKEN')) !== null,
+            'CF_ACCOUNT_ID' => (app_env('CF_ACCOUNT_ID') ?? app_env('CLOUDFLARE_ACCOUNT_ID') ?? app_env('D1_ACCOUNT_ID')) !== null,
+            'CF_D1_DATABASE_ID' => (app_env('CF_D1_DATABASE_ID') ?? app_env('CLOUDFLARE_D1_DATABASE_ID') ?? app_env('D1_DATABASE_ID')) !== null,
+        ],
         'error' => $cfg['error'],
     ];
 
@@ -370,6 +375,16 @@ $sqlDisplayPath = ($driver === 'd1') ? 'database/cafe_billing_d1.sql' : 'databas
                                     <span class="badge badge-danger badge-pill-custom">DISCONNECTED</span>
                                     <div class="text-warning small mt-1"><?php echo htmlspecialchars((string) $health['error'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Cloudflare D1 Env Vars</th>
+                            <td>
+                                <?php foreach ($health['cf_env_detected'] as $envKey => $isSet): ?>
+                                    <span class="badge <?php echo $isSet ? 'badge-success' : 'badge-secondary'; ?> mr-1">
+                                        <?php echo htmlspecialchars($envKey, ENT_QUOTES, 'UTF-8'); ?>: <?php echo $isSet ? 'SET' : 'MISSING'; ?>
+                                    </span>
+                                <?php endforeach; ?>
                             </td>
                         </tr>
                         <tr>

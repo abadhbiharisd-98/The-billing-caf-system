@@ -424,9 +424,9 @@ if (!class_exists('Database')) {
         public function __construct()
         {
             $forcedDriver = strtolower((string) app_env('DB_DRIVER', ''));
-            $this->cfAccountId = (string) (app_env('CF_ACCOUNT_ID') ?? '');
-            $this->cfDatabaseId = (string) (app_env('CF_D1_DATABASE_ID') ?? '');
-            $this->cfApiToken = (string) (app_env('CF_API_TOKEN') ?? '');
+            $this->cfAccountId = (string) (app_env('CF_ACCOUNT_ID') ?? app_env('CLOUDFLARE_ACCOUNT_ID') ?? app_env('D1_ACCOUNT_ID') ?? '');
+            $this->cfDatabaseId = (string) (app_env('CF_D1_DATABASE_ID') ?? app_env('CLOUDFLARE_D1_DATABASE_ID') ?? app_env('D1_DATABASE_ID') ?? '');
+            $this->cfApiToken = (string) (app_env('CF_API_TOKEN') ?? app_env('CLOUDFLARE_API_TOKEN') ?? app_env('D1_API_TOKEN') ?? '');
 
             $hasD1Creds = ($this->cfAccountId !== '' && $this->cfDatabaseId !== '' && $this->cfApiToken !== '');
 
