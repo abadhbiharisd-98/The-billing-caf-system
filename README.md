@@ -1,6 +1,6 @@
 # Simple Cafe Billing System
 
-A PHP 8.2 + MySQL Cafe Billing & POS web application configured for **Render (Docker + Apache)** and **Aiven Cloud MySQL (SSL + Custom Port)**.
+A PHP 8.2 + Cloud Database Cafe Billing & POS web application configured for **Render (Docker + Apache)** and **Cloudflare D1** (with optional MySQL/Aiven SSL support).
 
 ## Live Deployment
 
@@ -17,44 +17,22 @@ A PHP 8.2 + MySQL Cafe Billing & POS web application configured for **Render (Do
 
 > Change default passwords after first login via **Users** or **Manage Account**.
 
-## Required Environment Variables (Render + Aiven MySQL)
+## Required Environment Variables (Render + Cloudflare D1)
 
-Configure these environment variables in your Render Web Service dashboard (or via `render.yaml` Blueprint):
+Set these environment variables in your Render Web Service dashboard (**Environment -> Environment Variables**):
 
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `DB_SERVER` | Aiven MySQL Service Host | `mysql-xxxx-xxxx.aivencloud.com` |
-| `DB_PORT` | Aiven MySQL Custom Port | `26284` |
-| `DB_USERNAME` | Aiven MySQL Username | `avnadmin` |
-| `DB_PASSWORD` | Aiven MySQL Password | `****************` |
-| `DB_NAME` | Aiven Database Name | `defaultdb` (or `cafe_billing_db`) |
-| `DB_SSL` | Enforce SSL (`MYSQLI_CLIENT_SSL`) | `true` |
-| `BASE_URL` | Public Render Service URL | `https://cafe-billing-system.onrender.com` |
+| Variable | Description |
+| :--- | :--- |
+| `CF_API_TOKEN` | Cloudflare API Token with **D1 Edit** permission |
+| `CF_ACCOUNT_ID` | Cloudflare Account ID |
+| `CF_D1_DATABASE_ID` | Cloudflare D1 Database UUID (`billing-cafe-system`) |
+| `BASE_URL` | Public Render Service URL (`https://the-billing-caf-system.onrender.com`) |
 
-> Optional: `DB_SSL_CA` can be set to either a CA certificate file path or inline PEM certificate contents if strict CA verification is desired.
+> **Note:** When `CF_API_TOKEN`, `CF_ACCOUNT_ID`, and `CF_D1_DATABASE_ID` are set, the app automatically connects to Cloudflare D1 via HTTPS REST API (`D1Connection`). Optional MySQL/Aiven variables (`DB_SERVER`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`) are also supported as fallback.
 
 ## Deployment & Setup Guide
 
-### 1. Aiven Cloud MySQL Setup
-1. Create a MySQL service on [Aiven Console](https://console.aiven.io/).
-2. Copy the **Host**, **Port** (5-digit custom port), **User**, **Password**, and **Database Name** (`defaultdb` or create `cafe_billing_db`).
-
-### 2. Render Web Service Deployment
 1. Push this repository to GitHub (`main` branch).
-2. In [Render Dashboard](https://dashboard.render.com/), click **New + -> Blueprint** (to use `render.yaml`) or **New + -> Web Service** (Docker runtime).
-3. Connect the GitHub repository `abadhbiharisd-98/The-billing-caf-system`.
-4. Add the Environment Variables listed above.
-5. Wait for the Docker build (`php:8.2-apache`) and deploy to go live.
-
-### 3. 1-Click Database Import
-1. Open `https://<your-app>.onrender.com/db_setup.php` in your browser.
-2. Verify **Connection Status: CONNECTED** and **SSL Enabled**.
-3. Click **1-Click Import SQL to Aiven MySQL** to import `database/cafe_billing_db.sql` cleanly (`SET FOREIGN_KEY_CHECKS=0`).
-4. Verify all 6 tables (`categories`, `orders`, `order_items`, `products`, `system_settings`, `users`) and the `admin` user are checked green.
-5. Click **Login Now** and sign in with `admin` / `admin123`.
-
-## Architecture & Compatibility Fixes Included
-- **PHP 8.2 Compatibility:** Constructor-based DB configuration initialization, `mysqli_result` and null-checks across all queries, strict-mode numeric casting for Aiven MySQL 8.0, and safe error handling on empty databases.
-- **Aiven SSL Support:** Uses `mysqli_init()` + `MYSQLI_CLIENT_SSL` with custom 5-digit port support.
-- **Render Reverse Proxy Fix:** `start.sh` binds Apache to Render's dynamic `$PORT` and configures `UseCanonicalName Off`, `UseCanonicalPhysicalPort Off`, `ServerName localhost`, `AllowOverride All`, plus port-stripping rules in `.htaccess` to prevent `:10000` redirect leaks.
-- **Original Backups:** Pre-edit originals are preserved with `.original` extensions.
+2. In Render Dashboard, add the Cloudflare D1 Environment Variables (`CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_D1_DATABASE_ID`, `BASE_URL`) and trigger deploy.
+3. Open `https://the-billing-caf-system.onrender.com/db_setup.php` to verify `CONNECTED` status and tables (`categories`, `orders`, `order_items`, `products`, `system_settings`, `users`).
+4. Sign in at `https://the-billing-caf-system.onrender.com/login.php` with `admin` / `admin123`.

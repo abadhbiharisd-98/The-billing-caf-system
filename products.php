@@ -19,8 +19,8 @@
 									<option value=""></option>
 									<?php
 									$cname = [];
-									$qry = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM categories order by name asc") : false;
-									if($qry && $qry instanceof mysqli_result):
+									$qry = db_is_ready($conn) ? $conn->query("SELECT * FROM categories order by name asc") : false;
+									if($qry && db_is_result($qry)):
 									while($row=$qry->fetch_assoc()):
 										$cname[$row['id']] = ucwords($row['name']);
 									?>
@@ -80,8 +80,8 @@
 							<tbody>
 								<?php 
 								$i = 1;
-								$product = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM products order by id asc") : false;
-								if($product && $product instanceof mysqli_result):
+								$product = db_is_ready($conn) ? $conn->query("SELECT * FROM products order by id asc") : false;
+								if($product && db_is_result($product)):
 								while($row=$product->fetch_assoc()):
 								?>
 								<tr>

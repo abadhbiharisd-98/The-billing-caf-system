@@ -4,9 +4,9 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 $meta = [];
-if(isset($_GET['id']) && is_numeric($_GET['id']) && $conn instanceof mysqli && $conn->connect_errno === 0){
+if(isset($_GET['id']) && is_numeric($_GET['id']) && db_is_ready($conn)){
 $user = $conn->query("SELECT * FROM users where id =".(int)$_GET['id']);
-if($user && $user instanceof mysqli_result && $user->num_rows > 0){
+if($user && db_is_result($user) && $user->num_rows > 0){
 foreach($user->fetch_array() as $k =>$v){
 	$meta[$k] = $v;
 }

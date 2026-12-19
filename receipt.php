@@ -7,9 +7,9 @@ $ref_no = '';
 $date_created = date('Y-m-d H:i:s');
 $order_number = '';
 $items = false;
-if ($conn instanceof mysqli && $conn->connect_errno === 0 && $orderId > 0) {
+if (db_is_ready($conn) && $orderId > 0) {
     $order = $conn->query("SELECT * FROM orders where id = {$orderId}");
-    if ($order && $order instanceof mysqli_result && $order->num_rows > 0) {
+    if ($order && db_is_result($order) && $order->num_rows > 0) {
         foreach($order->fetch_assoc() as $k => $v){
             $$k= $v;
         }
@@ -67,7 +67,7 @@ if ($conn instanceof mysqli && $conn->connect_errno === 0 && $orderId > 0) {
 		</thead>
 		<tbody>
 			<?php 
-			if ($items && $items instanceof mysqli_result):
+			if ($items && db_is_result($items)):
 			while($row = $items->fetch_assoc()):
 			?>
 			<tr>

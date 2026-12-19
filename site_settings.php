@@ -51,8 +51,8 @@
 <?php
 include 'db_connect.php';
 $meta = [];
-$qry = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * from system_settings limit 1") : false;
-if($qry && $qry instanceof mysqli_result && $qry->num_rows > 0){
+$qry = db_is_ready($conn) ? $conn->query("SELECT * from system_settings limit 1") : false;
+if($qry && db_is_result($qry) && $qry->num_rows > 0){
 	foreach($qry->fetch_array() as $k => $val){
 		$meta[$k] = $val;
 	}

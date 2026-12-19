@@ -28,9 +28,9 @@
 				<?php
  					include 'db_connect.php';
  					$type = array("","Admin","Staff","Alumnus/Alumna");
- 					$users = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM users order by name asc") : false;
+ 					$users = db_is_ready($conn) ? $conn->query("SELECT * FROM users order by name asc") : false;
  					$i = 1;
- 					if($users && $users instanceof mysqli_result):
+ 					if($users && db_is_result($users)):
  					while($row= $users->fetch_assoc()):
 				 ?>
 				 <tr>

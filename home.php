@@ -8,34 +8,35 @@ $availableProducts = 0;
 $totalCategories = 0;
 $recentOrders = [];
 
-if ($conn instanceof mysqli && $conn->connect_errno === 0) {
-    $q1 = $conn->query("SELECT COALESCE(SUM(total_amount), 0) AS total FROM orders WHERE amount_tendered > 0 AND DATE(date_created) = CURDATE()");
-    if ($q1 && $q1 instanceof mysqli_result) {
+if (db_is_ready($conn)) {
+    $todayDate = date('Y-m-d');
+    $q1 = $conn->query("SELECT COALESCE(SUM(total_amount), 0) AS total FROM orders WHERE amount_tendered > 0 AND date_created LIKE '{$todayDate}%'");
+    if ($q1 && db_is_result($q1)) {
         $r1 = $q1->fetch_assoc();
         $todaySales = (float) ($r1['total'] ?? 0);
     }
 
     $q2 = $conn->query("SELECT COUNT(*) AS cnt, SUM(CASE WHEN amount_tendered > 0 THEN 1 ELSE 0 END) AS paid_cnt FROM orders");
-    if ($q2 && $q2 instanceof mysqli_result) {
+    if ($q2 && db_is_result($q2)) {
         $r2 = $q2->fetch_assoc();
         $totalOrders = (int) ($r2['cnt'] ?? 0);
         $paidOrders = (int) ($r2['paid_cnt'] ?? 0);
     }
 
     $q3 = $conn->query("SELECT COUNT(*) AS cnt FROM products WHERE status = 1");
-    if ($q3 && $q3 instanceof mysqli_result) {
+    if ($q3 && db_is_result($q3)) {
         $r3 = $q3->fetch_assoc();
         $availableProducts = (int) ($r3['cnt'] ?? 0);
     }
 
     $q4 = $conn->query("SELECT COUNT(*) AS cnt FROM categories");
-    if ($q4 && $q4 instanceof mysqli_result) {
+    if ($q4 && db_is_result($q4)) {
         $r4 = $q4->fetch_assoc();
         $totalCategories = (int) ($r4['cnt'] ?? 0);
     }
 
     $q5 = $conn->query("SELECT id, ref_no, order_number, total_amount, amount_tendered, date_created FROM orders ORDER BY id DESC LIMIT 5");
-    if ($q5 && $q5 instanceof mysqli_result) {
+    if ($q5 && db_is_result($q5)) {
         while ($row = $q5->fetch_assoc()) {
             $recentOrders[] = $row;
         }

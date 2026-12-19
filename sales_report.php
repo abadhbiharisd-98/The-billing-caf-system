@@ -28,9 +28,9 @@
 			          <?php
                       $i = 1;
                       $total = 0;
-                      $safeMonth = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->real_escape_string($month) : $month;
-                      $sales = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM orders where amount_tendered > 0 and date_format(date_created,'%Y-%m') = '$safeMonth' order by unix_timestamp(date_created) asc ") : false;
-                      if($sales && $sales instanceof mysqli_result && $sales->num_rows > 0):
+                      $safeMonth = db_is_ready($conn) ? $conn->real_escape_string($month) : $month;
+                      $sales = db_is_ready($conn) ? $conn->query("SELECT * FROM orders where amount_tendered > 0 and date_created LIKE '{$safeMonth}%' order by date_created asc, id asc ") : false;
+                      if($sales && db_is_result($sales) && $sales->num_rows > 0):
 			          while($row = $sales->fetch_array()):
                         $total += $row['total_amount'];
 			          ?>

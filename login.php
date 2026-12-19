@@ -16,9 +16,9 @@ if (!isset($_SESSION['system']) || !is_array($_SESSION['system'])) {
     $_SESSION['system'] = ['name' => 'Simple Cafe Billing System'];
 }
 
-if ($conn instanceof mysqli && $conn->connect_errno === 0) {
+if (db_is_ready($conn)) {
     $qry = $conn->query("SELECT * FROM system_settings LIMIT 1");
-    if ($qry && $qry instanceof mysqli_result) {
+    if ($qry && db_is_result($qry)) {
         if ($qry->num_rows > 0) {
             $system = $qry->fetch_assoc();
             if (is_array($system)) {
@@ -33,7 +33,7 @@ if ($conn instanceof mysqli && $conn->connect_errno === 0) {
 
     if (!$dbNeedsSetup) {
         $userChk = $conn->query("SELECT id FROM users LIMIT 1");
-        if (!$userChk || !($userChk instanceof mysqli_result)) {
+        if (!$userChk || !db_is_result($userChk)) {
             $dbNeedsSetup = true;
         }
     }
@@ -228,7 +228,7 @@ $systemName = $_SESSION['system']['name'] ?? 'Simple Cafe Billing System';
       </div>
       <div class="showcase-bottom">
         <h2><?php echo htmlspecialchars($systemName, ENT_QUOTES, 'UTF-8'); ?></h2>
-        <p>Fast table &amp; counter billing, menu management, and real-time sales insights powered by Aiven Cloud MySQL.</p>
+        <p>Fast table &amp; counter billing, menu management, and real-time sales insights powered by Cloudflare D1.</p>
       </div>
     </div>
 

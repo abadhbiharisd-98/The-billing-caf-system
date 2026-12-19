@@ -72,10 +72,10 @@
 </style>
 <?php 
 $items = false;
-if(isset($_GET['id']) && is_numeric($_GET['id']) && $conn instanceof mysqli && $conn->connect_errno === 0):
+if(isset($_GET['id']) && is_numeric($_GET['id']) && db_is_ready($conn)):
 $orderId = (int)$_GET['id'];
 $order = $conn->query("SELECT * FROM orders where id = {$orderId}");
-if($order && $order instanceof mysqli_result && $order->num_rows > 0):
+if($order && db_is_result($order) && $order->num_rows > 0):
 foreach($order->fetch_assoc() as $k => $v){
     $$k= $v;
 }
@@ -118,7 +118,7 @@ endif;
                        </thead>
                        <tbody>
                            <?php 
-                                if($items && $items instanceof mysqli_result):
+                                if($items && db_is_result($items)):
                            while($row=$items->fetch_assoc()):
                            ?>
                            <tr>
@@ -191,8 +191,8 @@ endif;
                                 </div>
                             </div>
                             <?php 
-                            $qry = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM categories order by name asc") : false;
-                            if($qry && $qry instanceof mysqli_result):
+                            $qry = db_is_ready($conn) ? $conn->query("SELECT * FROM categories order by name asc") : false;
+                            if($qry && db_is_result($qry)):
                             while($row=$qry->fetch_assoc()):
                             ?>
                             <div class="card bg-primary mx-3 mb-2 cat-item" style="height:auto !important;" data-id = '<?php echo $row['id'] ?>'>
@@ -209,8 +209,8 @@ endif;
                         <hr>
                         <div class="row">
                             <?php
-                            $prod = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM products where status = 1 order by name asc") : false;
-                            if($prod && $prod instanceof mysqli_result):
+                            $prod = db_is_ready($conn) ? $conn->query("SELECT * FROM products where status = 1 order by name asc") : false;
+                            if($prod && db_is_result($prod)):
                             while($row=$prod->fetch_assoc()):
                             ?>
                             <div class="col-md-4 mb-2">

@@ -17,7 +17,7 @@ class Action
 
     public function __destruct()
     {
-        if ($this->db instanceof mysqli && $this->db->connect_errno === 0) {
+        if (db_is_ready($this->db)) {
             @$this->db->close();
         }
         if (ob_get_level() > 0) {
@@ -27,7 +27,7 @@ class Action
 
     private function isDbReady(): bool
     {
-        return $this->db instanceof mysqli && $this->db->connect_errno === 0;
+        return db_is_ready($this->db);
     }
 
     private function esc($val): string
@@ -46,7 +46,7 @@ class Action
         $username = $this->esc($_POST['username'] ?? '');
         $password = md5((string) ($_POST['password'] ?? ''));
         $qry = $this->db->query("SELECT * FROM users WHERE username = '{$username}' AND password = '{$password}'");
-        if ($qry && $qry instanceof mysqli_result && $qry->num_rows > 0) {
+        if ($qry && db_is_result($qry) && $qry->num_rows > 0) {
             $row = $qry->fetch_assoc();
             if (is_array($row)) {
                 foreach ($row as $key => $value) {
@@ -68,7 +68,7 @@ class Action
         $email = $this->esc($_POST['email'] ?? '');
         $password = md5((string) ($_POST['password'] ?? ''));
         $qry = $this->db->query("SELECT * FROM complainants WHERE email = '{$email}' AND password = '{$password}'");
-        if ($qry && $qry instanceof mysqli_result && $qry->num_rows > 0) {
+        if ($qry && db_is_result($qry) && $qry->num_rows > 0) {
             $row = $qry->fetch_assoc();
             if (is_array($row)) {
                 foreach ($row as $key => $value) {
@@ -121,7 +121,7 @@ class Action
         $data .= ", type = {$type} ";
 
         $chkQry = $this->db->query("SELECT id FROM users WHERE username = '{$username}'" . ($id > 0 ? " AND id != {$id}" : ''));
-        $chk = ($chkQry && $chkQry instanceof mysqli_result) ? $chkQry->num_rows : 0;
+        $chk = ($chkQry && db_is_result($chkQry)) ? $chkQry->num_rows : 0;
         if ($chk > 0) {
             return 2;
         }
@@ -172,7 +172,7 @@ class Action
         $data .= ", password = '" . md5($password) . "' ";
 
         $chkQry = $this->db->query("SELECT id FROM complainants WHERE email = '{$email}'" . ($id > 0 ? " AND id != {$id}" : ''));
-        $chk = ($chkQry && $chkQry instanceof mysqli_result) ? $chkQry->num_rows : 0;
+        $chk = ($chkQry && db_is_result($chkQry)) ? $chkQry->num_rows : 0;
         if ($chk > 0) {
             return 3;
         }
@@ -186,7 +186,7 @@ class Action
                 $id = (int) $this->db->insert_id;
             }
             $qry = $this->db->query("SELECT * FROM complainants WHERE id = {$id}");
-            if ($qry && $qry instanceof mysqli_result && $qry->num_rows > 0) {
+            if ($qry && db_is_result($qry) && $qry->num_rows > 0) {
                 $row = $qry->fetch_assoc();
                 if (is_array($row)) {
                     foreach ($row as $key => $value) {
@@ -219,7 +219,7 @@ class Action
             $data .= ", password = '" . md5($password) . "' ";
         }
         $chkQry = $this->db->query("SELECT id FROM users WHERE username = '{$email}' AND id != {$loginId}");
-        $chk = ($chkQry && $chkQry instanceof mysqli_result) ? $chkQry->num_rows : 0;
+        $chk = ($chkQry && db_is_result($chkQry)) ? $chkQry->num_rows : 0;
         if ($chk > 0) {
             return 2;
         }
@@ -278,14 +278,14 @@ class Action
         }
 
         $chk = $this->db->query("SELECT id FROM system_settings LIMIT 1");
-        if ($chk && $chk instanceof mysqli_result && $chk->num_rows > 0) {
+        if ($chk && db_is_result($chk) && $chk->num_rows > 0) {
             $save = $this->db->query("UPDATE system_settings SET " . $data);
         } else {
             $save = $this->db->query("INSERT INTO system_settings SET " . $data);
         }
         if ($save) {
             $qry = $this->db->query("SELECT * FROM system_settings LIMIT 1");
-            if ($qry && $qry instanceof mysqli_result && $qry->num_rows > 0) {
+            if ($qry && db_is_result($qry) && $qry->num_rows > 0) {
                 $row = $qry->fetch_assoc();
                 if (is_array($row)) {
                     foreach ($row as $key => $value) {
@@ -310,7 +310,7 @@ class Action
         $data = " name='{$name}', description='{$description}' ";
 
         $checkQry = $this->db->query("SELECT id FROM categories WHERE name = '{$name}'" . ($id > 0 ? " AND id != {$id}" : ''));
-        $check = ($checkQry && $checkQry instanceof mysqli_result) ? $checkQry->num_rows : 0;
+        $check = ($checkQry && db_is_result($checkQry)) ? $checkQry->num_rows : 0;
         if ($check > 0) {
             return 2;
         }
@@ -357,7 +357,7 @@ class Action
         $data = " category_id = {$category_id}, name = '{$name}', description = '{$description}', price = {$price}, status = {$status} ";
 
         $checkQry = $this->db->query("SELECT id FROM products WHERE name = '{$name}'" . ($id > 0 ? " AND id != {$id}" : ''));
-        $check = ($checkQry && $checkQry instanceof mysqli_result) ? $checkQry->num_rows : 0;
+        $check = ($checkQry && db_is_result($checkQry)) ? $checkQry->num_rows : 0;
         if ($check > 0) {
             return 2;
         }
@@ -409,7 +409,7 @@ class Action
                 $rand = mt_rand(1, 999999999999);
                 $ref_no = sprintf("%'012d", $rand);
                 $chk = $this->db->query("SELECT id FROM orders WHERE ref_no = '{$ref_no}'");
-                if (!$chk || !($chk instanceof mysqli_result) || $chk->num_rows <= 0) {
+                if (!$chk || !db_is_result($chk) || $chk->num_rows <= 0) {
                     $i = 1;
                 }
             }

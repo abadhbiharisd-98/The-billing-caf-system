@@ -48,8 +48,8 @@
 							<tbody>
 								<?php 
 								$i = 1;
-								$order = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM orders order by unix_timestamp(date_created) desc ") : false;
-								if($order && $order instanceof mysqli_result):
+								$order = db_is_ready($conn) ? $conn->query("SELECT * FROM orders order by date_created desc, id desc ") : false;
+								if($order && db_is_result($order)):
 								while($row=$order->fetch_assoc()):
 								?>
 								<tr>

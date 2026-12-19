@@ -54,8 +54,8 @@
 							<tbody>
 								<?php 
 								$i = 1;
-								$category = ($conn instanceof mysqli && $conn->connect_errno === 0) ? $conn->query("SELECT * FROM categories order by id asc") : false;
-								if($category && $category instanceof mysqli_result):
+								$category = db_is_ready($conn) ? $conn->query("SELECT * FROM categories order by id asc") : false;
+								if($category && db_is_result($category)):
 								while($row=$category->fetch_assoc()):
 								?>
 								<tr>
